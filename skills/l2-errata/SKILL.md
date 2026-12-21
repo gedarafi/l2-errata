@@ -11,12 +11,12 @@ The learner writes in a target language (default English, `en`) with a first lan
 
 Reply first, log second. The reply is what the learner reads:
 
-1. One line verdict: correct, or how many things to fix.
+1. One line verdict: how many things to fix.
 2. **Corrected:** the text with only the necessary fixes.
 3. Each fix in a short bullet: what changed and why, in plain words. When a mistake comes from Spanish, name the Spanish source ("contar conmigo → count **on** me"), because that is the part that sticks.
 4. Optionally, **Polished:** a more natural version, kept clearly separate from the required fixes.
 
-If the text is already correct, say so, offer at most one optional tweak, and log nothing. For handwriting you cannot read with confidence, ask rather than guess, and do not log that part.
+If the text is already correct, show nothing at all: no verdict, no "looks good", no optional tweak, no proofreading heading. Log nothing. Optional polish alone is no reason to reply, so a text that needs no required fix counts as correct. For handwriting you cannot read with confidence, ask rather than guess, and do not log that part.
 
 ## 2. Turn each mistake into an entry
 
@@ -64,10 +64,9 @@ Write the entries as JSONL, one object per line:
 uv sync   # first time only
 uv run scripts/errata.py import batch.jsonl --source chat --date YYYY-MM-DD   # learner's local date
 uv run scripts/validate.py
-git add data/log.jsonl
-git commit -m "Log N mistakes (<source>, YYYY-MM-DD)"
-git push
 ```
+
+Do not commit or push the log: `data/log.jsonl` is gitignored because it holds the learner's own messages, so it stays on this machine. Never force-add it.
 
 `import` is all-or-nothing: if any line is invalid (most often an `original` that is not verbatim in `context`), nothing is written; fix the line and run it again. For a target language other than English, add `"lang"` and an `"errant_type"` to each line yourself, since ERRANT is English-only.
 
@@ -79,4 +78,4 @@ After the explanation, one short line: how many mistakes were logged. Then run `
 
 ## Adapting for another learner
 
-Fork the repo, empty `data/log.jsonl`, and change the defaults: `l1` in `scripts/errata.py` (`add`) and `scripts/l2_errata/log.py` (`Recorder.build`), the Spanish examples above, and the repository named at the top of this file.
+Fork the repo, create an empty `data/log.jsonl` (the log is not in the repo), and change the defaults: `l1` in `scripts/errata.py` (`add`) and `scripts/l2_errata/log.py` (`Recorder.build`), the Spanish examples above, and the repository named at the top of this file.
